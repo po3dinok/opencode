@@ -1013,4 +1013,9 @@ export const dict = {
   "settings.general.row.pinchZoom.description": "트랙패드 핀치 및 Ctrl-스크롤 제스처로 확대/축소 허용",
   "settings.updates.action.downloading": "다운로드 중...",
   "settings.updates.action.installing": "설치 중...",
+
+  "ip.change.tooltip": "IP 주소 변경",
+  "ip.change.success": "IP 주소가 변경되었습니다",
+  "ip.change.error": "IP 주소 변경 실패",
+  "ip.status.rotating": "IP 변경 중...",
 }

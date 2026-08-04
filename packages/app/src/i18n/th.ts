@@ -1085,4 +1085,9 @@ export const dict = {
   "error.childStore.persistedProjectIconCreateFailed": "ไม่สามารถสร้างไอคอนโปรเจกต์ถาวร",
   "error.childStore.storeCreateFailed": "ไม่สามารถสร้างที่เก็บ",
   "terminal.connectionLost.abnormalClose": "WebSocket ปิดอย่างผิดปกติ: {{code}}",
+
+  "ip.change.tooltip": "เปลี่ยนที่อยู่ IP",
+  "ip.change.success": "เปลี่ยนที่อยู่ IP แล้ว",
+  "ip.change.error": "ไม่สามารถเปลี่ยนที่อยู่ IP ได้",
+  "ip.status.rotating": "กำลังเปลี่ยน IP...",
 }

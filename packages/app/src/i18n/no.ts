@@ -1109,4 +1109,9 @@ export const dict = {
   "settings.general.row.pinchZoom.description": "Tillat knipebevegelser på styreflaten og Ctrl-rulling for å zoome",
   "settings.updates.action.downloading": "Laster ned...",
   "settings.updates.action.installing": "Installerer...",
+
+  "ip.change.tooltip": "Endre IP-adresse",
+  "ip.change.success": "IP-adresse endret",
+  "ip.change.error": "Kunne ikke endre IP-adresse",
+  "ip.status.rotating": "Endrer IP...",
 } satisfies Partial<Record<Keys, string>>

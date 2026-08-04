@@ -1076,4 +1076,9 @@ export const dict = {
   "error.childStore.persistedProjectIconCreateFailed": "创建持久化项目图标失败",
   "error.childStore.storeCreateFailed": "创建存储失败",
   "terminal.connectionLost.abnormalClose": "WebSocket 异常关闭：{{code}}",
+
+  "ip.change.tooltip": "更改 IP 地址",
+  "ip.change.success": "IP 地址已更改",
+  "ip.change.error": "更改 IP 地址失败",
+  "ip.status.rotating": "正在更改 IP...",
 } satisfies Partial<Record<Keys, string>>

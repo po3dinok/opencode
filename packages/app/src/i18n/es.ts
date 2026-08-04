@@ -1106,4 +1106,9 @@ export const dict = {
   "error.childStore.persistedProjectIconCreateFailed": "Error al crear icono de proyecto persistente",
   "error.childStore.storeCreateFailed": "Error al crear almacén",
   "terminal.connectionLost.abnormalClose": "WebSocket cerrado anormalmente: {{code}}",
+
+  "ip.change.tooltip": "Cambiar dirección IP",
+  "ip.change.success": "Dirección IP cambiada",
+  "ip.change.error": "No se pudo cambiar la dirección IP",
+  "ip.status.rotating": "Cambiando IP...",
 }

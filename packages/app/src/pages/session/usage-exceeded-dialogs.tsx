@@ -1,4 +1,5 @@
 import { useSDK } from "@/context/sdk"
+import { usePlatform } from "@/context/platform"
 import { Persist, persisted } from "@/utils/persist"
 import { SessionStatus } from "@opencode-ai/sdk/v2"
 import { onCleanup } from "solid-js"
@@ -36,6 +37,7 @@ function goUpsellKeys(status: SessionStatus) {
 export function useUsageExceededDialogs() {
   const sdk = useSDK()
   const dialog = useDialog()
+  const platform = usePlatform()
   const { params } = useSessionLayout()
   const { t, locale } = useI18n()
   const isEnglish = () => locale() === "en"
@@ -60,6 +62,12 @@ export function useUsageExceededDialogs() {
 
       const keys = goUpsellKeys(evt.properties.status)
       if (!keys) return
+
+      // Ротация IP не зависит от показа диалога: лимит → смена IP (Tor NEWNYM)
+      // с cooldown/лимитами, если фича активна (proxy + Tor). Вызываем ДО гейтов
+      // показа диалога (24ч окно / dontShow), иначе автосмена замолчит после
+      // первого показа upsell.
+      platform.ip?.notifyRateLimit()
 
       const seen = goUpsellState[keys.lastSeenAt]
       if (seen && Date.now() - seen < GO_UPSELL_WINDOW) return

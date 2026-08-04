@@ -1104,4 +1104,9 @@ export const dict = {
   "error.childStore.persistedProjectIconCreateFailed": "Kalıcı proje simgesi oluşturulamadı",
   "error.childStore.storeCreateFailed": "Depo oluşturulamadı",
   "terminal.connectionLost.abnormalClose": "WebSocket anormal şekilde kapandı: {{code}}",
+
+  "ip.change.tooltip": "IP adresini değiştir",
+  "ip.change.success": "IP adresi değiştirildi",
+  "ip.change.error": "IP adresi değiştirilemedi",
+  "ip.status.rotating": "IP değiştiriliyor...",
 } satisfies Partial<Record<Keys, string>>

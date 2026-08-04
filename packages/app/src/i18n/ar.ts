@@ -1006,4 +1006,9 @@ export const dict = {
   "error.childStore.persistedProjectIconCreateFailed": "فشل إنشاء أيقونة المشروع الدائمة",
   "error.childStore.storeCreateFailed": "فشل إنشاء المخزن",
   "terminal.connectionLost.abnormalClose": "تم إغلاق WebSocket بشكل غير طبيعي: {{code}}",
+
+  "ip.change.tooltip": "تغيير عنوان IP",
+  "ip.change.success": "تم تغيير عنوان IP",
+  "ip.change.error": "فشل تغيير عنوان IP",
+  "ip.status.rotating": "جارٍ تغيير IP...",
 }

@@ -1103,4 +1103,9 @@ export const dict = {
   "workspace.reset.archived.one": "1 сесію буде заархівовано.",
   "workspace.reset.archived.many": "{{count}} сесій буде заархівовано.",
   "workspace.reset.note": "Це скине робочу область, щоб вона відповідала гілці за замовчуванням.",
+
+  "ip.change.tooltip": "Змінити IP-адресу",
+  "ip.change.success": "IP-адресу змінено",
+  "ip.change.error": "Не вдалося змінити IP-адресу",
+  "ip.status.rotating": "Зміна IP...",
 }

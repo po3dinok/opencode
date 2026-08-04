@@ -277,6 +277,14 @@ const createPlatform = (windowState: DesktopWindowState): Platform => {
 
     wslServers: wslServersApi,
 
+    ip: {
+      getState: () => window.api.ip.getState(),
+      refresh: () => window.api.ip.refresh(),
+      change: () => window.api.ip.change(),
+      notifyRateLimit: () => void window.api.ip.notifyRateLimit(),
+      subscribe: (listener) => window.api.ip.subscribe(listener),
+    },
+
     getDisplayBackend: async () => {
       return window.api.getDisplayBackend().catch(() => null)
     },

@@ -1014,4 +1014,9 @@ export const dict = {
   "error.childStore.persistedProjectIconCreateFailed": "永続プロジェクトアイコンの作成に失敗しました",
   "error.childStore.storeCreateFailed": "ストアの作成に失敗しました",
   "terminal.connectionLost.abnormalClose": "WebSocket が異常終了しました: {{code}}",
+
+  "ip.change.tooltip": "IPアドレスを変更",
+  "ip.change.success": "IPアドレスを変更しました",
+  "ip.change.error": "IPアドレスの変更に失敗しました",
+  "ip.status.rotating": "IPを変更中...",
 }

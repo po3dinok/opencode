@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer, webUtils } from "electron"
-import type { ElectronAPI, WslServersEvent } from "./types"
+import type { ElectronAPI, IpState, WslServersEvent } from "./types"
 import type { UpdaterState } from "@opencode-ai/app/updater"
 
 const updaterCallbacks = new Set<(state: UpdaterState) => void>()
@@ -35,6 +35,21 @@ const api: ElectronAPI = {
     addServer: (distro) => ipcRenderer.invoke("wsl-servers-add", distro),
     removeServer: (id) => ipcRenderer.invoke("wsl-servers-remove", id),
     startServer: (id) => ipcRenderer.invoke("wsl-servers-start", id),
+  },
+  ip: {
+    getState: () => ipcRenderer.invoke("ip-get-state"),
+    refresh: () => ipcRenderer.invoke("ip-refresh"),
+    change: () => ipcRenderer.invoke("ip-change"),
+    notifyRateLimit: () => ipcRenderer.invoke("ip-notify-rate-limit"),
+    subscribe: (cb) => {
+      const handler = (_: unknown, state: IpState) => cb(state)
+      ipcRenderer.on("ip-state", handler)
+      void ipcRenderer.invoke("ip-subscribe")
+      return () => {
+        ipcRenderer.removeListener("ip-state", handler)
+        void ipcRenderer.invoke("ip-unsubscribe")
+      }
+    },
   },
   updater: {
     subscribe: async (cb) => {

@@ -4,12 +4,14 @@ import { basename } from "node:path"
 import { app, BrowserWindow, clipboard, dialog, ipcMain, shell } from "electron"
 import type { IpcMainEvent, IpcMainInvokeEvent } from "electron"
 import type { DesktopMenuAction } from "@opencode-ai/app/desktop-menu"
+import type { IpState } from "@opencode-ai/app/ip/types"
 
 import type { FatalRendererError, ServerReadyData, TitlebarTheme } from "../preload/types"
 import { runDesktopMenuAction } from "./desktop-menu-actions"
 import { setForceFocus } from "./debug"
 import { assertAttachmentBudget, createPickedFileAuthorizations } from "./attachment-picker"
 import { getStore, removeStoreFileIfEmpty } from "./store"
+import type { IpManager } from "./ip-manager"
 import {
   getPinchZoomEnabled,
   getWindowID,
@@ -48,6 +50,7 @@ type Deps = {
   setBackgroundColor: (color: string) => void
   exportDebugLogs: () => Promise<string>
   recordFatalRendererError: (error: FatalRendererError) => Promise<void> | void
+  ipManager: IpManager
 }
 
 export function registerIpcHandlers(deps: Deps) {
@@ -272,6 +275,30 @@ export function registerIpcHandlers(deps: Deps) {
       relaunch: deps.relaunch,
     })
   })
+
+  const ipSubscribers = new Map<number, () => void>()
+  ipcMain.handle("ip-subscribe", (event: IpcMainInvokeEvent) => {
+    const unsubscribe = deps.ipManager.subscribe((state) => {
+      if (event.sender.isDestroyed()) return
+      event.sender.send("ip-state", state)
+    })
+    ipSubscribers.set(event.sender.id, unsubscribe)
+    event.sender.once("destroyed", () => {
+      unsubscribe()
+      ipSubscribers.delete(event.sender.id)
+    })
+  })
+  ipcMain.handle("ip-unsubscribe", (event: IpcMainInvokeEvent) => {
+    const unsubscribe = ipSubscribers.get(event.sender.id)
+    if (unsubscribe) {
+      unsubscribe()
+      ipSubscribers.delete(event.sender.id)
+    }
+  })
+  ipcMain.handle("ip-get-state", () => deps.ipManager.getState())
+  ipcMain.handle("ip-refresh", () => deps.ipManager.refresh())
+  ipcMain.handle("ip-change", () => deps.ipManager.change())
+  ipcMain.handle("ip-notify-rate-limit", () => deps.ipManager.notifyRateLimit())
 }
 
 export function sendMenuCommand(win: BrowserWindow, id: string) {

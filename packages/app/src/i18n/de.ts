@@ -1035,4 +1035,9 @@ export const dict = {
   "error.childStore.persistedProjectIconCreateFailed": "Dauerhaftes Projekticon konnte nicht erstellt werden",
   "error.childStore.storeCreateFailed": "Speicher konnte nicht erstellt werden",
   "terminal.connectionLost.abnormalClose": "WebSocket abnormal geschlossen: {{code}}",
+
+  "ip.change.tooltip": "IP-Adresse ändern",
+  "ip.change.success": "IP-Adresse geändert",
+  "ip.change.error": "IP-Adresse konnte nicht geändert werden",
+  "ip.status.rotating": "IP-Adresse wird geändert...",
 } satisfies Partial<Record<Keys, string>>

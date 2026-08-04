@@ -48,6 +48,7 @@ import { spawnWslSidecar } from "./wsl/sidecar"
 import { migrate } from "./migrate"
 import { cleanupStoreFiles } from "./store-cleanup"
 import { startBackgroundCli } from "./background-cli"
+import { createIpManager } from "./ip-manager"
 
 const APP_NAMES: Record<string, string> = {
   dev: "OpenCode Dev",
@@ -65,6 +66,20 @@ const jsCallStackFeature = "DocumentPolicyIncludeJSCallStacksInCrashReports"
 
 let logger: ReturnType<typeof initLogging>
 let server: SidecarListener | null = null
+
+/**
+ * Параметры локального sidecar (v1), сохранённые при первом старте.
+ * Используются для мягкого рестарта после ротации IP (см. restartLocalServer):
+ * порт/пароль должны остаться теми же, иначе renderer (получивший креды один раз
+ * через awaitInitialization) не сможет переподключиться.
+ */
+type SidecarParams = {
+  hostname: string
+  port: number
+  password: string
+  userDataPath: string
+}
+let sidecarParams: SidecarParams | null = null
 
 const pendingDeepLinks: string[] = []
 
@@ -175,6 +190,40 @@ const main = Effect.gen(function* () {
     })
   }
 
+  /**
+   * Мягкий рестарт локального sidecar на тех же hostname/port/password.
+   * Вызывается после ротации IP (см. ip-manager.ts). Окно не закрывается:
+   * renderer переживает обрыв через SSE reconnect SDK, история сессии остаётся.
+   * Для v2 sidecar (startBackgroundCli) мягкий рестарт не предусмотрен — false,
+   * вызывающий сделает fallback на полный relaunch.
+   */
+  const restartLocalServer = async (): Promise<boolean> => {
+    if (SIDECAR_VERSION === "v2" || !sidecarParams) return false
+    try {
+      await killSidecar()
+      const { listener, health } = await spawnLocalServer(
+        sidecarParams.hostname,
+        sidecarParams.port,
+        sidecarParams.password,
+        {
+          userDataPath: sidecarParams.userDataPath,
+          onStdout: (message) => writeLog("server", "stdout", { message }),
+          onStderr: (message) => writeLog("server", "stderr", { message }, "warn"),
+          onExit: (code) => writeLog("utility", "sidecar exited", { code }, "warn"),
+        },
+      )
+      server = listener
+      await Promise.race([
+        health.wait,
+        new Promise((_, reject) => setTimeout(() => reject(new Error("sidecar restart health timeout")), 30_000)),
+      ])
+      return true
+    } catch (error) {
+      logger.error("ip rotation: soft server restart failed", error)
+      return false
+    }
+  }
+
   try {
     setDefaultCACertificates([...new Set([...getCACertificates("default"), ...getCACertificates("system")])])
   } catch (error) {
@@ -271,7 +320,17 @@ const main = Effect.gen(function* () {
   registerRendererProtocol()
   setDockIcon()
   const updater = setupAutoUpdater(stopSidecars)
+  const ipManager = createIpManager({
+    restartServer: restartLocalServer,
+    relaunch,
+    logger: {
+      info: (message, meta) => logger.log(message, meta),
+      warn: (message, meta) => logger.warn(message, meta),
+      error: (message, meta) => logger.error(message, meta),
+    },
+  })
   registerIpcHandlers({
+    ipManager,
     killSidecar: () => killSidecar(),
     relaunch,
     awaitInitialization: Effect.fnUntraced(
@@ -300,6 +359,7 @@ const main = Effect.gen(function* () {
     recordFatalRendererError: (error) => writeLog("renderer", "fatal renderer error", { ...error }, "error"),
   })
   registerWslIpcHandlers(wslServers)
+  app.once("will-quit", () => ipManager.dispose())
   void updater.start()
   const updateTimer = setInterval(() => void updater.check(), 10 * 60 * 1000)
   updateTimer.unref()
@@ -361,6 +421,7 @@ const main = Effect.gen(function* () {
     const hostname = "127.0.0.1"
     const url = `http://${hostname}:${port}`
     const password = randomUUID()
+    sidecarParams = { hostname, port, password, userDataPath: app.getPath("userData") }
 
     logger.log("spawning sidecar", { url })
     const { listener, health } = yield* Effect.promise(() =>

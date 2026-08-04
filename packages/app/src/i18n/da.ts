@@ -1090,4 +1090,9 @@ export const dict = {
   "error.childStore.persistedProjectIconCreateFailed": "Kunne ikke oprette vedvarende projektikon",
   "error.childStore.storeCreateFailed": "Kunne ikke oprette lager",
   "terminal.connectionLost.abnormalClose": "WebSocket lukkede unormalt: {{code}}",
+
+  "ip.change.tooltip": "Skift IP-adresse",
+  "ip.change.success": "IP-adresse ændret",
+  "ip.change.error": "Kunne ikke ændre IP-adresse",
+  "ip.status.rotating": "Skifter IP...",
 }

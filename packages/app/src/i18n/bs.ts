@@ -1098,4 +1098,9 @@ export const dict = {
   "error.childStore.persistedProjectIconCreateFailed": "Nije uspjelo kreiranje trajne ikone projekta",
   "error.childStore.storeCreateFailed": "Nije uspjelo kreiranje skladišta",
   "terminal.connectionLost.abnormalClose": "WebSocket zatvoren nenormalno: {{code}}",
+
+  "ip.change.tooltip": "Promijeni IP adresu",
+  "ip.change.success": "IP adresa promijenjena",
+  "ip.change.error": "Neuspjelo mijenjanje IP adrese",
+  "ip.status.rotating": "Mijenjanje IP-a...",
 }

@@ -1,6 +1,11 @@
 import type { DesktopMenuAction } from "@opencode-ai/app/desktop-menu"
 import type { WslServersPlatform } from "@opencode-ai/app/wsl/types"
 import type { UpdaterState } from "@opencode-ai/app/updater"
+import type { IpChangeResult, IpState } from "@opencode-ai/app/ip/types"
+export type {
+  IpChangeResult,
+  IpState,
+} from "@opencode-ai/app/ip/types"
 export type {
   WslDistroProbe,
   WslInstalledDistro,
@@ -28,6 +33,15 @@ export type UpdaterAPI = {
   install: () => Promise<void>
 }
 
+export type IpAPI = {
+  getState: () => Promise<IpState>
+  refresh: () => Promise<IpState>
+  change: () => Promise<IpChangeResult>
+  /** fire-and-forget: renderer уведомляет main о лимите (free tier / 429) */
+  notifyRateLimit: () => Promise<void>
+  subscribe: (cb: (state: IpState) => void) => () => void
+}
+
 export type LinuxDisplayBackend = "wayland" | "auto"
 export type TitlebarTheme = {
   mode: "light" | "dark"
@@ -46,6 +60,7 @@ export type ElectronAPI = {
   installCli: () => Promise<string>
   awaitInitialization: () => Promise<ServerReadyData>
   wslServers: WslServersAPI
+  ip: IpAPI
   updater: UpdaterAPI
   consumeInitialDeepLinks: () => Promise<string[]>
   getDefaultServerUrl: () => Promise<string | null>
